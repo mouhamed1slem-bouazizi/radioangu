@@ -47,6 +47,8 @@ export class HomePage implements OnInit {
   volume: number = 100;
   isBuffering: boolean = false;
   metadata: string = '';
+  isPlayerViewActive: boolean = false;
+  likedStations: string[] = [];
 
   constructor(private radioService: RadioService) {
     addIcons({
@@ -101,6 +103,14 @@ export class HomePage implements OnInit {
   ngOnInit() {
     this.loadCountries();
     this.loadStations();
+    this.loadLikedStations();
+  }
+
+  loadLikedStations() {
+    const liked = localStorage.getItem('liked_stations');
+    if (liked) {
+      this.likedStations = JSON.parse(liked);
+    }
   }
 
   loadCountries() {
@@ -155,6 +165,55 @@ export class HomePage implements OnInit {
     } else {
       this.audioPlayer.volume = this.volume / 100;
     }
+  }
+
+  hidePlayerView() {
+    this.isPlayerViewActive = false;
+  }
+
+  playNextStation() {
+    if (!this.currentStation) {
+      return;
+    }
+    const currentIndex = this.filteredStations.findIndex(s => s.stationuuid === this.currentStation!.stationuuid);
+    if (currentIndex > -1) {
+      const nextIndex = (currentIndex + 1) % this.filteredStations.length;
+      this.playStation(this.filteredStations[nextIndex]);
+    }
+  }
+
+  playPreviousStation() {
+    if (!this.currentStation) {
+      return;
+    }
+    const currentIndex = this.filteredStations.findIndex(s => s.stationuuid === this.currentStation!.stationuuid);
+    if (currentIndex > -1) {
+      const prevIndex = (currentIndex - 1 + this.filteredStations.length) % this.filteredStations.length;
+      this.playStation(this.filteredStations[prevIndex]);
+    }
+  }
+
+  isLiked(station: Station): boolean {
+    if (!station) {
+      return false;
+    }
+    return this.likedStations.includes(station.stationuuid);
+  }
+
+  toggleLike(station: Station) {
+    if (!station) {
+      return;
+    }
+    const stationId = station.stationuuid;
+    const index = this.likedStations.indexOf(stationId);
+
+    if (index > -1) {
+      this.likedStations.splice(index, 1);
+    } else {
+      this.likedStations.push(stationId);
+    }
+
+    localStorage.setItem('liked_stations', JSON.stringify(this.likedStations));
   }
 
   totalStations: number = 0;
@@ -236,7 +295,7 @@ export class HomePage implements OnInit {
 
   async playStation(station: Station) {
     try {
-      // If clicking the same station
+      // If clicking the same station (to play/pause)
       if (this.currentStation?.stationuuid === station.stationuuid) {
         if (this.isPlaying) {
           this.audioPlayer.pause();
@@ -245,34 +304,39 @@ export class HomePage implements OnInit {
           await this.audioPlayer.play();
           this.isPlaying = true;
         }
+        // If the user is in the list view and hits play on a paused station, take them to the player
+        if (!this.isPlayerViewActive) {
+            this.isPlayerViewActive = true;
+        }
         return;
       }
 
-      // Playing a new station
+      // Playing a new station from the list
       this.error = '';
       this.isPlaying = false;
       
-      // Stop current playback
       this.audioPlayer.pause();
       this.audioPlayer.currentTime = 0;
 
-      // Set up new station
       this.audioPlayer.src = station.url_resolved;
       
       try {
-        await this.audioPlayer.load(); // Explicitly load the audio
+        await this.audioPlayer.load();
         await this.audioPlayer.play();
         this.currentStation = station;
         this.isPlaying = true;
+        this.isPlayerViewActive = true; // Show the player view for the new station
       } catch (error) {
         console.error('Playback error:', error);
         this.error = 'Failed to play station. Please try another station.';
         this.isPlaying = false;
+        this.isPlayerViewActive = false; // Don't show player if it failed
       }
     } catch (error) {
       console.error('Playback error:', error);
       this.error = 'Failed to play station';
       this.isPlaying = false;
+      this.isPlayerViewActive = false; // Don't show player if it failed
     }
   }
 }

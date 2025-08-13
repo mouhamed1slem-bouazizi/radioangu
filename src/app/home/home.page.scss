@@ -181,3 +181,92 @@ ion-footer {
     border-radius: 20px;
   }
 }
+
+.car-mode-player {
+  --background: #000000; // Match the dark theme
+
+  .player-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    padding: 20px;
+    gap: 10px;
+  }
+
+  .station-favicon {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(255, 165, 0, 0.2);
+
+    img {
+      border-radius: 12px;
+    }
+
+    ion-icon {
+      font-size: 80px;
+      color: #ffa500;
+    }
+  }
+
+  h2 {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #ffffff;
+  }
+
+  p {
+    color: #888888;
+  }
+
+  .metadata {
+    font-style: italic;
+    color: #ffa500;
+  }
+
+  .player-controls-large {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 20px 0;
+
+    ion-button {
+      --padding-start: 16px;
+      --padding-end: 16px;
+      --color: #ffa500;
+    }
+
+    ion-icon {
+      font-size: 48px;
+    }
+
+    .play-pause-button ion-icon {
+      font-size: 80px;
+    }
+  }
+
+  .volume-controls-large {
+    display: flex;
+    align-items: center;
+    width: 80%;
+    max-width: 300px;
+
+    ion-icon {
+      font-size: 24px;
+      margin: 0 10px;
+      color: #ffa500;
+    }
+
+    ion-range {
+      --bar-background: #333333;
+      --bar-background-active: #ffa500;
+      --knob-background: #ffa500;
+      --pin-background: #ffa500;
+      flex: 1;
+    }
+  }
+}

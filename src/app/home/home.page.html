@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header [hidden]="isPlayerViewActive">
   <ion-toolbar>
     <ion-title>Radio Player</ion-title>
   </ion-toolbar>
@@ -22,7 +22,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [hidden]="isPlayerViewActive">
   <ion-list>
     <ion-item *ngFor="let station of filteredStations" (click)="playStation(station)" lines="none">
       <ion-avatar slot="start">
@@ -52,46 +52,61 @@
   </div>
 </ion-content>
 
-<ion-footer *ngIf="currentStation">
-  <ion-toolbar>
-    <ion-item lines="none">
-      <ion-thumbnail slot="start">
-        <img [src]="currentStation.favicon" *ngIf="currentStation.favicon" />
-        <ion-icon name="radio" *ngIf="!currentStation.favicon"></ion-icon>
-      </ion-thumbnail>
-      <ion-label>
-        <h2>{{ currentStation.name }}</h2>
-        <p>{{ currentStation.codec }} • {{ currentStation.bitrate }}kbps</p>
-        <p *ngIf="metadata" class="metadata">{{ metadata }}</p>
-      </ion-label>
-      
-      <!-- Buffering Indicator -->
-      <ion-spinner *ngIf="isBuffering" name="dots"></ion-spinner>
-      
-      <!-- Player Controls -->
-      <div class="player-controls">
-        <ion-icon name="play-skip-back"></ion-icon>
-        <ion-button (click)="playStation(currentStation)" fill="clear">
-          <ion-icon [name]="isPlaying ? 'pause' : 'play'" slot="icon-only"></ion-icon>
-        </ion-button>
-        <ion-icon name="play-skip-forward"></ion-icon>
-      </div>
 
-      <!-- Volume Controls -->
-      <div class="volume-controls">
-        <ion-button fill="clear" (click)="toggleMute()">
-          <ion-icon [name]="volume === 0 ? 'volume-mute' : (volume < 50 ? 'volume-low' : 'volume-high')" slot="icon-only"></ion-icon>
+<!-- This is the new full-screen player view -->
+<ion-content *ngIf="isPlayerViewActive && currentStation" class="car-mode-player ion-text-center">
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button (click)="hidePlayerView()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
         </ion-button>
-        <ion-range 
-          [value]="volume"
-          (ionChange)="setVolume($event)"
-          min="0"
-          max="100"
-          mode="ios"
-          class="volume-slider">
-        </ion-range>
-      </div>
-    </ion-item>
+      </ion-buttons>
+      <ion-title>{{ currentStation?.name }}</ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="toggleLike(currentStation)">
+          <ion-icon slot="icon-only" [name]="isLiked(currentStation) ? 'heart' : 'heart-outline'"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
 
-  </ion-toolbar>
-</ion-footer>
+  <div class="player-content">
+    <ion-avatar class="station-favicon">
+      <img [src]="currentStation.favicon" *ngIf="currentStation.favicon" />
+      <ion-icon name="radio" *ngIf="!currentStation.favicon"></ion-icon>
+    </ion-avatar>
+
+    <h2>{{ currentStation.name }}</h2>
+    <p>{{ currentStation.country }} • {{ currentStation.tags }}</p>
+    <p *ngIf="metadata" class="metadata">{{ metadata }}</p>
+
+    <!-- Buffering Indicator -->
+    <ion-spinner *ngIf="isBuffering" name="dots"></ion-spinner>
+
+    <div class="player-controls-large">
+      <ion-button fill="clear" (click)="playPreviousStation()">
+          <ion-icon slot="icon-only" name="play-skip-back-outline"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" class="play-pause-button" (click)="playStation(currentStation)">
+          <ion-icon slot="icon-only" [name]="isPlaying ? 'pause-circle' : 'play-circle'"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" (click)="playNextStation()">
+          <ion-icon slot="icon-only" name="play-skip-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="volume-controls-large">
+      <ion-button fill="clear" (click)="toggleMute()">
+        <ion-icon [name]="volume === 0 ? 'volume-mute-outline' : (volume < 50 ? 'volume-low-outline' : 'volume-high-outline')" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-range
+        [value]="volume"
+        (ionChange)="setVolume($event)"
+        min="0"
+        max="100"
+        mode="md">
+      </ion-range>
+    </div>
+  </div>
+</ion-content>
